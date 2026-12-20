@@ -1,0 +1,81 @@
+name: Ekin rejasi APK
+
+# "Ekin rejasi" loyihasi (ekin-rejasi/ papkasi) o'zgarganda testlar o'tkaziladi,
+# APK yig'iladi va "Releases" bo'limiga joylanadi.
+#
+# Sozlash (ixtiyoriy, Settings → Secrets and variables → Actions):
+#   Variables: EKIN_SERVER_URL      — markaziy server manzili (https://...). Bo'sh bo'lsa, demo rejim.
+#   Secrets:   EKIN_KEYSTORE_BASE64 — Play Market uchun maxfiy imzo kaliti (base64)
+#              EKIN_KEYSTORE_PASSWORD, EKIN_KEY_ALIAS, EKIN_KEY_PASSWORD
+on:
+  push:
+    branches: ['claude/hopeful-meitner-3hhiuf', 'main']
+    paths:
+      - 'ekin-rejasi/**'
+      - '!ekin-rejasi/**.md'
+      - '.github/workflows/ekin-rejasi-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ekin-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Hisob-kitob yadrosi va server testlari
+        working-directory: ekin-rejasi
+        run: node --test --disable-warning=ExperimentalWarning tests/*.test.js
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: APK yig'ish
+        working-directory: ekin-rejasi/android
+        env:
+          EKIN_SERVER_URL: ${{ vars.EKIN_SERVER_URL }}
+          EKIN_KEYSTORE_BASE64: ${{ secrets.EKIN_KEYSTORE_BASE64 }}
+          EKIN_KEYSTORE_PASSWORD: ${{ secrets.EKIN_KEYSTORE_PASSWORD }}
+          EKIN_KEY_ALIAS: ${{ secrets.EKIN_KEY_ALIAS }}
+          EKIN_KEY_PASSWORD: ${{ secrets.EKIN_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: APK faylini tayyorlash
+        run: cp ekin-rejasi/android/app/build/outputs/apk/release/app-release.apk ekin-rejasi.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ekin-rejasi
+          path: ekin-rejasi.apk
+
+      - name: Release'ga joylash
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ekin-v1.0.${{ github.run_number }}
+          name: Ekin rejasi 1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          make_latest: false
+          files: ekin-rejasi.apk
+          body: |
+            🌱 **Ekin rejasi** — fermer va dehqonlarning ekish niyatlari asosida «bu yil nima ekish ma'qul» tavsiyasi.
+
+            📱 **O'rnatish:** pastdagi `ekin-rejasi.apk` faylini telefoningizga yuklab oling va oching.
+            Telefon so'rasa, «Noma'lum ilovalarni o'rnatish»ga ruxsat bering.
+            Yangi versiya eskisining ustidan o'rnatiladi, ma'lumotlaringiz saqlanib qoladi.
+
+            ℹ️ Server manzili sozlanmagan bo'lsa, ilova namuna (demo) ma'lumotlari bilan ishlaydi.

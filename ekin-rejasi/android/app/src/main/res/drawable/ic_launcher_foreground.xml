@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- web/icons/icon.svg dagi ustunlar va nihol, 108dp adaptiv belgi uchun -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.145"
+        android:scaleY="0.145"
+        android:translateX="13.545"
+        android:translateY="17.315">
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.55"
+            android:pathData="M132,318 H168 A14,14 0 0 1 182,332 V402 A14,14 0 0 1 168,416 H132 A14,14 0 0 1 118,402 V332 A14,14 0 0 1 132,318 Z" />
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.75"
+            android:pathData="M238,270 H274 A14,14 0 0 1 288,284 V402 A14,14 0 0 1 274,416 H238 A14,14 0 0 1 224,402 V284 A14,14 0 0 1 238,270 Z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M344,214 H380 A14,14 0 0 1 394,228 V402 A14,14 0 0 1 380,416 H344 A14,14 0 0 1 330,402 V228 A14,14 0 0 1 344,214 Z" />
+        <path android:strokeColor="#FDE047" android:strokeWidth="16" android:strokeLineCap="round"
+            android:pathData="M362,214 V150" />
+        <path android:fillColor="#FDE047"
+            android:pathData="M362,168 C362,120 318,96 270,104 C276,150 318,172 362,168 Z" />
+        <path android:fillColor="#FACC15"
+            android:pathData="M362,150 C362,108 398,84 440,90 C436,130 402,152 362,150 Z" />
+    </group>
+</vector>

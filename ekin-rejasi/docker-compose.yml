@@ -1,0 +1,28 @@
+# Ishga tushirish:  GOV_CODE=maxfiy-kod DOMAIN=ekin.example.uz docker compose up -d
+# Caddy https sertifikatini avtomatik oladi (domen serverga yo'naltirilgan bo'lishi kerak).
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      GOV_CODE: ${GOV_CODE:?GOV_CODE ni kiriting}
+      DEMO: ${DEMO:-0}
+      TRUST_PROXY: "1"
+    volumes:
+      - ekin-data:/data
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    command: caddy reverse-proxy --from ${DOMAIN:?DOMAIN ni kiriting} --to app:8080
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - app
+
+volumes:
+  ekin-data:
+  caddy-data:

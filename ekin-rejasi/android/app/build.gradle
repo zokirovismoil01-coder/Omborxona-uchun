@@ -1,0 +1,88 @@
+import groovy.json.JsonOutput
+
+plugins {
+    id 'com.android.application'
+}
+
+// GitHub Actions'da har bir yig'ishda versiya raqami oshadi,
+// shuning uchun yangi APK eskisining ustidan o'rnatiladi.
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+// Veb-ilova (ekin-rejasi/web) APK ichiga assets/www sifatida ko'chiriladi.
+// config.js esa EKIN_SERVER_URL o'zgaruvchisidan yoziladi: bo'sh bo'lsa,
+// ilova namuna (demo) rejimida ishlaydi.
+def webAssetsDir = file('web-assets')
+def wwwDir = new File(webAssetsDir, 'www')
+project.sync { spec ->
+    spec.from(rootProject.file('../web')) {
+        exclude 'config.js', 'sw.js'
+    }
+    spec.into(wwwDir)
+}
+def serverUrl = (System.getenv('EKIN_SERVER_URL') ?: '').trim().replaceAll('/+$', '')
+new File(wwwDir, 'config.js').setText(
+        "window.EKIN_CONFIG = { serverUrl: ${JsonOutput.toJson(serverUrl)} };\n", 'UTF-8')
+
+// Imzolash kaliti: GitHub Secrets'da EKIN_KEYSTORE_BASE64 va parollar berilsa,
+// o'sha ishlatiladi (Play Market uchun). Aks holda repozitoriyadagi sinov kaliti.
+def ksB64 = System.getenv('EKIN_KEYSTORE_BASE64')
+def ksFile = file('ekin-release.jks')
+def ksPass = 'ekinreja2027'
+def ksAlias = 'ekin'
+def keyPass = 'ekinreja2027'
+if (ksB64) {
+    ksFile = new File(layout.buildDirectory.get().asFile, 'secret-release.jks')
+    ksFile.parentFile.mkdirs()
+    ksFile.bytes = ksB64.trim().decodeBase64()
+    ksPass = System.getenv('EKIN_KEYSTORE_PASSWORD')
+    ksAlias = System.getenv('EKIN_KEY_ALIAS') ?: ksAlias
+    keyPass = System.getenv('EKIN_KEY_PASSWORD') ?: ksPass
+}
+
+android {
+    namespace 'uz.ekinrejasi.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'uz.ekinrejasi.app'
+        minSdk 24
+        targetSdk 34
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+    }
+
+    signingConfigs {
+        release {
+            storeFile ksFile
+            storePassword ksPass
+            keyAlias ksAlias
+            keyPassword keyPass
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    sourceSets {
+        main {
+            assets.srcDir webAssetsDir
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

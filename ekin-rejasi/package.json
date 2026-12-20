@@ -1,0 +1,15 @@
+{
+  "name": "ekin-rejasi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fermerlar ekin rejasi: ekish niyatlari so'rovnomasi, talab-taklif balansi va ekin tavsiyasi",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/server.js",
+    "demo": "DEMO=1 node --disable-warning=ExperimentalWarning server/server.js",
+    "test": "node --test --disable-warning=ExperimentalWarning tests/*.test.js"
+  }
+}
